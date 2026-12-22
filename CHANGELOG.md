@@ -4,6 +4,18 @@ Notable changes to granny-devops are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- `granny harbor`: read-only Harbor v2.0 commands (`health`, `info`, `projects`,
+  `repos`, `artifacts`, `robots`) and `granny.harbor.HarborClient`. Credentials
+  come from `--username` + `--password-stdin`, `HARBOR_*` variables, or an
+  OpenBao KV secret through Locke (`--openbao-path`, `--openbao-profile`).
+  `--via-ssh HOST` reaches registries that are only reachable through an SSH
+  bastion without TCP forwarding by running `curl` there through
+  `locke.transport`. Given credentials are verified first, so a rejected login
+  fails instead of silently returning anonymous results. `robots` never prints
+  robot secrets.
+
 ## [0.21.0] - 2026-09-25
 
 ### Added

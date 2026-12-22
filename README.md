@@ -92,6 +92,7 @@ Common keys:
 | ClouDNS | `CLOUDNS_AUTH_ID`/`_PASSWORD` (or `_SUB_AUTH_ID`/`_SUB_AUTH_USER`) |
 | INWX | `INWX_USERNAME`, `INWX_PASSWORD`, `INWX_SHARED_SECRET` (only with 2FA) |
 | Docker Hub | `DOCKER_HUB_USER`, `DOCKER_HUB_TOKEN` |
+| Harbor | `HARBOR_URL`, `HARBOR_USERNAME`, `HARBOR_PASSWORD` (+ optional `HARBOR_VIA_SSH`, `HARBOR_CA_FILE`) |
 | Elasticsearch / Kibana | `ELASTICSEARCH_URL`, `ELASTICSEARCH_API_KEY` or `ELASTICSEARCH_USERNAME` + `ELASTICSEARCH_PASSWORD` |
 
 Set only the ones you need. Use `granny credentials status` to verify
@@ -265,7 +266,24 @@ granny indexing generate-key                                 # mint an IndexNow 
 granny indexing submit https://example.com/new-page          # notify every engine
 granny indexing indexnow https://example.com/p1 https://example.com/p2
 granny indexing google https://example.com/job-posting --action URL_UPDATED
+
+# Harbor container registry (read-only)
+granny harbor --url https://registry.example.com health
+granny harbor --url https://registry.example.com --username 'robot$ci' --password-stdin projects
+granny harbor ... repos <project>
+granny harbor ... artifacts <project> <repository> --limit 10   # tags, digests, scan state
+granny harbor ... robots --project <project>                    # never prints secrets
+# Registry only reachable through an SSH bastion, credentials from OpenBao (Locke):
+granny harbor --url https://registry.example.internal --via-ssh bastion \
+  --openbao-profile internal --openbao-path ci/registry-robot projects
 ```
+
+`--via-ssh HOST` runs each request as `curl` on the bastion (via
+`locke.transport`; needs a Locke version that ships it) for registries on a
+network that the bastion reaches but does not forward to. Credentials travel
+on stdin, never on a command line. With credentials, granny checks them first
+(`/users/current`), because some Harbor setups answer rejected credentials as
+an anonymous request and would otherwise list only public projects.
 
 ## Capability matrix
 
@@ -287,6 +305,7 @@ granny indexing google https://example.com/job-posting --action URL_UPDATED
 | Azure ops | Identity, subscriptions, ARM deployments, Cognitive Services (Azure OpenAI), App Service, VM sizes, VM inventory/deallocate/delete, RBAC role assignment, compute quota |
 | Search indexing | IndexNow (Bing/Yandex/Seznam/Naver/Yep), Google Indexing API |
 | Productivity OAuth | Google Cloud and Microsoft Entra mail/calendar client provisioning |
+| Container registry | Harbor (health, system info, projects, repositories, artifacts, robot accounts; read-only) |
 
 ## As a library
 

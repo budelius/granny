@@ -161,6 +161,12 @@ def _register_commands() -> None:
         cli.add_command(knative, name="faas")
     except ImportError:
         pass
+    try:
+        from granny.cli.harbor import harbor
+
+        cli.add_command(harbor)
+    except ImportError:
+        pass
 
 
 _register_commands()
